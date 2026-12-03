@@ -1,14 +1,14 @@
 const PRODUCTS = [
   {
     id: "mv-01",
-    name: "Aurelia Slingback Heels",
+    name: "Aurelia Floral Pumps",
     category: "heels",
     categoryLabel: "Heels & Sandals",
     price: 489000,
     badge: "Best Seller",
     colors: ["#1c1917", "#e7d8c9", "#8c2d19"],
     image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80",
-    description: "Slingback heels berujung runcing dengan bantalan insole empuk 5mm dan hak blok 5cm untuk kenyamanan aktivitas harian."
+    description: "Pump berujung runcing bermotif floral dengan hak stiletto 10 cm dan bantalan insole 5 mm untuk acara semi-formal maupun malam hari."
   },
   {
     id: "mv-02",
