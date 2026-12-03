@@ -1,0 +1,140 @@
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --bg-soft: #f8f7f5;
+  --surface-card: #ffffff;
+  --text-main: #18181b;
+  --transition-smooth: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-main);
+  background-color: #ffffff;
+  overflow-x: hidden;
+}
+
+.brand-serif { font-family: var(--font-serif); }
+.tracking-tight { letter-spacing: -0.03em; }
+.tracking-wider { letter-spacing: 0.08em; }
+.hero-section { background-color: var(--bg-soft); }
+.hero-image-wrapper { aspect-ratio: 4 / 3; max-height: 440px; }
+
+.product-card {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--surface-card);
+  transition: var(--transition-smooth);
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.1);
+}
+
+.product-img-container {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(110deg, #ececec 8%, #f5f5f5 18%, #ececec 33%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+  overflow: hidden;
+}
+
+@keyframes shimmer {
+  to { background-position-x: -200%; }
+}
+
+.product-img-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-img-container img { transform: scale(1.05); }
+
+.card-wishlist-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: var(--transition-smooth);
+  z-index: 2;
+}
+
+.card-wishlist-btn:hover { transform: scale(1.08); background: #ffffff; }
+.card-wishlist-btn.saved i { color: #dc3545; }
+
+.quick-view-trigger {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: var(--transition-smooth);
+}
+
+.product-card:hover .quick-view-trigger,
+.product-card:focus-within .quick-view-trigger {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 767.98px) {
+  .quick-view-trigger { opacity: 0.95; transform: translateY(0); }
+}
+
+.lookbook-card { aspect-ratio: 3 / 4; }
+.modal-img-box { aspect-ratio: 4 / 5; width: 100%; }
+.color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  display: inline-block;
+}
+
+
+/* --- Additions --- */
+.hero-lead { max-width: 52ch; }
+.lookbook-card, .hero-image-wrapper, .modal-img-box { background: #ececec; }
+
+/* Touch target minimum 44px untuk tombol interaktif */
+.quick-view-trigger { min-height: 44px; font-size: 0.875rem; }
+.card-wishlist-btn { width: 44px; height: 44px; }
+.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.filter-btn { min-height: 44px; }
+
+.swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+  display: inline-block;
+}
+
+/* Fokus keyboard terlihat jelas */
+.card-wishlist-btn:focus-visible,
+.quick-view-trigger:focus-visible,
+.filter-btn:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+}
+
+/* Fallback jika gambar gagal dimuat */
+img.img-failed { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
