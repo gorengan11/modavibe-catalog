@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ModaVibe — Responsive Fashion Catalog & Editorial Lookbook UI" />
-  <title>ModaVibe — Contemporary Footwear & Accessories</title>
+  <meta name="description" content="ModaVibe — toko online demo sepatu, tas, dan aksesori. Proyek portofolio front-end." />
+  <title>ModaVibe — Sepatu, Tas & Aksesori</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,206 +12,140 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-<body>
+<body data-page="home">
+  <div id="site-header"></div>
 
-  <!-- Sticky Navbar -->
-  <nav class="navbar navbar-expand-lg sticky-top bg-white border-bottom py-3">
-    <div class="container">
-      <a class="navbar-brand fw-bold tracking-tight fs-4 brand-serif" href="#">MODAVIBE.</a>
-      
-      <div class="d-flex align-items-center gap-2 order-lg-3">
-        <button 
-          class="btn btn-outline-dark position-relative rounded-pill px-3 py-2 d-flex align-items-center gap-2" 
-          type="button" 
-          data-bs-toggle="offcanvas" 
-          data-bs-target="#wishlistOffcanvas" 
-          aria-controls="wishlistOffcanvas"
-          aria-label="Open Wishlist">
-          <i class="bi bi-heart"></i>
-          <span class="d-none d-sm-inline small fw-semibold">Wishlist</span>
-          <span id="wishlistBadge" class="badge rounded-pill bg-dark">0</span>
-        </button>
-
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle Navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-      </div>
-
-      <div class="collapse navbar-collapse order-lg-2" id="mainNav">
-        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
-          <li class="nav-item"><a class="nav-link active fw-medium" href="#catalog">New Arrivals</a></li>
-          <li class="nav-item"><a class="nav-link fw-medium" href="#lookbook">Editorial Lookbook</a></li>
-          <li class="nav-item"><a class="nav-link fw-medium" href="#about">Craftsmanship</a></li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Hero Editorial Banner -->
+  <!-- Hero -->
   <header class="hero-section py-5 border-bottom">
     <div class="container py-lg-4">
       <div class="row align-items-center g-4">
         <div class="col-lg-6">
-          <span class="badge text-bg-light border text-uppercase tracking-wider px-3 py-2 mb-3">
-            Resort & City Collection 2026
-          </span>
-          <h1 class="display-5 fw-bold brand-serif mb-3 hero-title">
-            Effortless Silhouettes for Modern Movement.
-          </h1>
-          <p class="lead text-secondary mb-4 hero-lead" >
-            Eksplorasi koleksi alas kaki, tas tangan, dan aksesori kontemporer yang dirancang dengan presisi tinggi untuk kenyamanan sepanjang hari.
+          <span class="badge text-bg-light border text-uppercase tracking-wider px-3 py-2 mb-3">Resort &amp; City Collection 2026</span>
+          <h1 class="display-5 fw-bold brand-serif mb-3">Effortless Silhouettes for Modern Movement.</h1>
+          <p class="lead text-secondary mb-4 hero-lead">
+            Koleksi alas kaki, tas tangan, dan aksesori kontemporer yang dirancang untuk nyaman dipakai sepanjang hari.
           </p>
           <div class="d-flex flex-wrap gap-3">
-            <a href="#catalog" class="btn btn-dark btn-lg rounded-pill px-4 fs-6 fw-semibold">
-              Explore Catalog <i class="bi bi-arrow-down-short ms-1"></i>
-            </a>
-            <a href="#lookbook" class="btn btn-outline-dark btn-lg rounded-pill px-4 fs-6 fw-semibold">
-              View Lookbook
-            </a>
+            <a href="#catalog" class="btn btn-dark btn-lg rounded-pill px-4 fs-6 fw-semibold">Belanja sekarang</a>
+            <a href="#promo" class="btn btn-outline-dark btn-lg rounded-pill px-4 fs-6 fw-semibold">Lihat promo</a>
           </div>
         </div>
         <div class="col-lg-6">
           <div class="hero-image-wrapper rounded-4 overflow-hidden shadow-sm">
-            <img 
-              src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1000&q=80" 
-              alt="Contemporary Heels and Bag Editorial" 
-              class="w-100 h-100 object-fit-cover"
-              width="1000" height="750"
-              fetchpriority="high"
-            />
+            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1000&q=80"
+              alt="Sepatu pump bermotif floral" class="w-100 h-100 object-fit-cover" width="1000" height="750" fetchpriority="high" />
           </div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Interactive Catalog Section -->
-  <main id="catalog" class="py-5">
+  <!-- Promo -->
+  <section id="promo" class="py-5" aria-labelledby="promoTitle">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 id="promoTitle" class="h3 fw-bold brand-serif mb-0">Promo minggu ini</h2>
+        <button type="button" class="btn btn-link link-dark p-0 small" data-show-promo-products>Lihat produk diskon</button>
+      </div>
+      <div class="row g-3" id="promoCards"></div>
+    </div>
+  </section>
+
+  <!-- Katalog -->
+  <main id="catalog" class="py-5 border-top">
     <div class="container">
       <div class="row align-items-end justify-content-between g-3 mb-4">
-        <div class="col-md-6">
-          <h2 class="h3 fw-bold brand-serif mb-1">Curated Catalog</h2>
-          <p class="text-secondary small mb-0" id="resultCount">Menampilkan seluruh produk</p>
+        <div class="col-md-5">
+          <h2 class="h3 fw-bold brand-serif mb-1">Katalog</h2>
+          <p class="text-secondary small mb-0" id="resultCount" aria-live="polite">Menampilkan seluruh produk</p>
         </div>
-        
-        <div class="col-md-6">
-          <div class="row g-2 justify-content-md-end">
-            <div class="col-sm-7 col-lg-6">
+        <div class="col-md-7">
+          <div class="row g-2 justify-content-md-end align-items-center">
+            <div class="col-sm-6 col-lg-5">
               <div class="input-group">
-                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                <input 
-                  type="search" 
-                  id="searchInput" 
-                  class="form-control border-start-0 ps-0" 
-                  placeholder="Cari heels, tote bag..." 
-                  aria-label="Cari produk"
-                />
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted" aria-hidden="true"></i></span>
+                <input type="search" id="searchInput" class="form-control border-start-0 ps-0" placeholder="Cari heels, tote bag..." aria-label="Cari produk" />
               </div>
             </div>
-            <div class="col-sm-5 col-lg-4">
+            <div class="col-sm-6 col-lg-4">
               <select id="sortSelect" class="form-select" aria-label="Urutkan produk">
                 <option value="featured">Urutkan: Unggulan</option>
                 <option value="price-asc">Harga: Terendah</option>
                 <option value="price-desc">Harga: Tertinggi</option>
+                <option value="discount">Diskon terbesar</option>
               </select>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom" id="categoryFilters" role="group" aria-label="Filter kategori">
-        <button type="button" class="btn btn-dark rounded-pill px-3 py-1 filter-btn active" data-category="all" aria-pressed="true">All Items</button>
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="heels" aria-pressed="false">Heels & Sandals</button>
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="sneakers" aria-pressed="false">Sneakers & Flats</button>
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="bags" aria-pressed="false">Handbags & Totes</button>
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="accessories" aria-pressed="false">Accessories</button>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-4 pb-3 border-bottom">
+        <div class="d-flex flex-wrap gap-2" id="categoryFilters" role="group" aria-label="Filter kategori">
+          <button type="button" class="btn btn-dark rounded-pill px-3 py-1 filter-btn active" data-category="all" aria-pressed="true">Semua</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="heels" aria-pressed="false">Heels &amp; Sandals</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="sneakers" aria-pressed="false">Sneakers &amp; Flats</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="bags" aria-pressed="false">Tas</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 filter-btn" data-category="accessories" aria-pressed="false">Aksesori</button>
+        </div>
+        <div class="form-check form-switch ms-md-auto mb-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="promoOnly" />
+          <label class="form-check-label small" for="promoOnly">Hanya produk diskon</label>
+        </div>
       </div>
 
-      <!-- Product Grid -->
       <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4" id="productGrid"></div>
 
-      <!-- Empty State -->
       <div id="emptyState" class="text-center py-5 d-none">
-        <i class="bi bi-bag-x fs-1 text-muted mb-2 d-block"></i>
+        <i class="bi bi-bag-x fs-1 text-muted mb-2 d-block" aria-hidden="true"></i>
         <h3 class="h5 fw-semibold">Produk tidak ditemukan</h3>
-        <p class="text-secondary small mb-3">Coba ubah kata kunci pencarian atau reset filter kategori.</p>
-        <button type="button" id="resetFiltersBtn" class="btn btn-dark rounded-pill px-4">Reset Filter</button>
+        <p class="text-secondary small mb-3">Coba ubah kata kunci pencarian atau reset filter.</p>
+        <button type="button" id="resetFiltersBtn" class="btn btn-dark rounded-pill px-4">Reset filter</button>
       </div>
     </div>
   </main>
 
-  <!-- Editorial Lookbook Split Section -->
-  <section id="lookbook" class="py-5 bg-light border-top border-bottom">
+  <!-- Ajakan ke halaman toko -->
+  <section class="py-5 bg-light border-top">
     <div class="container">
       <div class="row align-items-center g-4">
-        <div class="col-md-5">
-          <span class="text-uppercase small fw-bold text-secondary tracking-wider">Style Guide</span>
-          <h2 class="h3 fw-bold brand-serif mt-2 mb-3">Day-to-Night Versatility</h2>
-          <p class="text-secondary small leading-relaxed mb-4">
-            Padukan struktur tas kulit minimalis dengan siluet slingback heels berhak rendah untuk transisi mulus dari rapat pagi hingga makan malam.
-          </p>
-          <button type="button" class="btn btn-dark rounded-pill px-4" data-lookbook-category="bags">
-            Shop Bag Collection
-          </button>
-        </div>
         <div class="col-md-7">
-          <div class="row g-3">
-            <div class="col-6">
-              <div class="lookbook-card rounded-4 overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80" alt="Structured Leather Bag" loading="lazy" class="w-100 h-100 object-fit-cover" />
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="lookbook-card rounded-4 overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80" alt="Minimalist Everyday Sneakers" loading="lazy" class="w-100 h-100 object-fit-cover" />
-              </div>
-            </div>
-          </div>
+          <span class="text-uppercase small fw-bold text-secondary tracking-wider">Coba langsung di toko</span>
+          <h2 class="h3 fw-bold brand-serif mt-2 mb-2">12 toko dan counter di 9 kota</h2>
+          <p class="text-secondary mb-0">Cari toko terdekat, cek jam buka, dan buka rutenya di Google Maps.</p>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <a href="stores.html" class="btn btn-dark btn-lg rounded-pill px-4 fs-6 fw-semibold">
+            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i> Cari toko terdekat
+          </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
-  <footer id="about" class="py-4 bg-white">
-    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 text-secondary small">
-      <div>
-        <strong class="text-dark brand-serif">MODAVIBE.</strong> — Front-End UI/UX & Responsive E-Commerce Showcase.
-      </div>
-      <div>
-        Built with HTML5, CSS3, Bootstrap 5 & Vanilla JS by <strong>Muhamad Raihan</strong>.
-      </div>
-    </div>
-  </footer>
+  <div id="site-footer"></div>
 
-  <!-- Quick View Product Modal -->
-  <div class="modal fade" id="quickViewModal" tabindex="-1" aria-labelledby="quickViewTitle" aria-hidden="true">
+  <!-- Quick View -->
+  <div class="modal fade" id="quickViewModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content border-0 rounded-4 overflow-hidden">
         <div class="modal-body p-0">
-          <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="Tutup"></button>
           <div class="row g-0">
             <div class="col-md-6 bg-light">
-              <div class="modal-img-box">
-                <img id="modalImg" src="data:," alt="" class="w-100 h-100 object-fit-cover" />
-              </div>
+              <div class="modal-img-box"><img id="modalImg" src="data:," alt="" class="w-100 h-100 object-fit-cover" /></div>
             </div>
             <div class="col-md-6 p-4 d-flex flex-column justify-content-between">
               <div>
-                <span id="modalCategory" class="badge text-bg-light border text-uppercase mb-2">Category</span>
-                <h3 id="modalTitle" class="h4 fw-bold brand-serif mb-2">Product Name</h3>
-                <p id="modalPrice" class="fs-5 fw-bold text-dark mb-3">Rp 0</p>
-                <p id="modalDesc" class="text-secondary small mb-3">Description</p>
-                <div class="mb-3">
-                  <span class="d-block small fw-semibold mb-2">Available Colors:</span>
-                  <div id="modalColors" class="d-flex gap-2"></div>
-                </div>
+                <span id="modalCategory" class="badge text-bg-light border text-uppercase mb-2"></span>
+                <h3 id="modalTitle" class="h4 fw-bold brand-serif mb-2"></h3>
+                <p id="modalPrice" class="fs-5 mb-3"></p>
+                <p id="modalDesc" class="text-secondary small mb-3"></p>
+                <span class="d-block small fw-semibold mb-2">Pilihan warna:</span>
+                <div id="modalColors" class="d-flex gap-2 mb-3"></div>
               </div>
               <div class="d-grid gap-2 pt-3 border-top">
-                <button id="modalWishlistBtn" type="button" class="btn btn-dark rounded-pill py-2 fw-semibold">
-                  <i class="bi bi-heart me-1"></i> Save to Wishlist
-                </button>
+                <a id="modalDetailLink" href="#" class="btn btn-dark rounded-pill py-2 fw-semibold">Pilih ukuran &amp; beli</a>
+                <button id="modalWishlistBtn" type="button" class="btn btn-outline-dark rounded-pill py-2 fw-semibold"></button>
               </div>
             </div>
           </div>
@@ -220,39 +154,11 @@
     </div>
   </div>
 
-  <!-- Wishlist Offcanvas Drawer -->
-  <div class="offcanvas offcanvas-end" tabindex="-1" id="wishlistOffcanvas" aria-labelledby="wishlistOffcanvasLabel">
-    <div class="offcanvas-header border-bottom">
-      <h5 class="offcanvas-title fw-bold brand-serif" id="wishlistOffcanvasLabel">Saved Wishlist</h5>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body d-flex flex-column">
-      <div id="wishlistItemsContainer" class="flex-grow-1 overflow-auto"></div>
-      <div id="wishlistFooter" class="pt-3 border-top d-none">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span class="text-secondary small">Estimasi Total:</span>
-          <strong id="wishlistTotal" class="fs-6">Rp 0</strong>
-        </div>
-        <button type="button" id="clearWishlistBtn" class="btn btn-outline-danger w-100 rounded-pill">
-          Clear All Saved Items
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="actionToast" class="toast align-items-center text-bg-dark border-0 rounded-3" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="d-flex">
-        <div class="toast-body small" id="toastMessage">Item ditambahkan ke wishlist.</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-    </div>
-  </div>
+  <div id="site-overlays"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/common.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
-

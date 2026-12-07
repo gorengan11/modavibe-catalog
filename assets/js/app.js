@@ -1,34 +1,11 @@
-// ModaVibe — catalog logic (Vanilla JS, no framework)
+// ModaVibe — halaman katalog (beranda)
 // Alur: state -> render. Setiap interaksi mengubah state, lalu memanggil render yang relevan.
+// Wishlist, keranjang, dan helper harga ada di common.js.
 
 const VALID_CATEGORIES = ["all", "heels", "sneakers", "bags", "accessories"];
-const STORAGE_KEY = "modavibe_wishlist";
-
-// ---------- Storage (dibungkus try/catch: localStorage bisa diblokir di mode privat) ----------
-const loadWishlist = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveWishlist = (ids) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
-  } catch {
-    /* abaikan: wishlist tetap jalan selama halaman terbuka */
-  }
-};
 
 // ---------- State ----------
-const state = {
-  category: "all",
-  search: "",
-  sort: "featured",
-  wishlist: loadWishlist()
-};
+const state = { category: "all", search: "", sort: "featured", promoOnly: false };
 
 // ---------- Elemen DOM ----------
 const productGrid = document.getElementById("productGrid");
@@ -36,31 +13,32 @@ const emptyState = document.getElementById("emptyState");
 const resultCount = document.getElementById("resultCount");
 const searchInput = document.getElementById("searchInput");
 const sortSelect = document.getElementById("sortSelect");
+const promoOnlyInput = document.getElementById("promoOnly");
 const filterButtons = document.querySelectorAll(".filter-btn");
-const resetFiltersBtn = document.getElementById("resetFiltersBtn");
-
-const wishlistBadge = document.getElementById("wishlistBadge");
-const wishlistItemsContainer = document.getElementById("wishlistItemsContainer");
-const wishlistFooter = document.getElementById("wishlistFooter");
-const wishlistTotal = document.getElementById("wishlistTotal");
-const clearWishlistBtn = document.getElementById("clearWishlistBtn");
 
 const quickViewModal = new bootstrap.Modal(document.getElementById("quickViewModal"));
 const modalWishlistBtn = document.getElementById("modalWishlistBtn");
-const actionToast = new bootstrap.Toast(document.getElementById("actionToast"), { delay: 2200 });
-
 let activeModalProductId = null;
 
-// ---------- Helper ----------
-const formatRupiah = (number) =>
-  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(number);
-
-const notify = (message) => {
-  document.getElementById("toastMessage").textContent = message;
-  actionToast.show();
+// ---------- Kartu promo ----------
+// Diambil dari objek PROMOS di data.js, jadi menambah promo cukup di satu tempat.
+const renderPromoCards = () => {
+  document.getElementById("promoCards").innerHTML = Object.entries(PROMOS)
+    .map(([code, promo]) => `
+      <div class="col-md-4">
+        <div class="promo-card h-100 rounded-4 p-4 d-flex flex-column justify-content-between">
+          <div>
+            <span class="small text-uppercase tracking-wider opacity-75">Kode promo</span>
+            <p class="h4 fw-bold my-1">${promo.label}</p>
+            <p class="small mb-3 opacity-75">${promo.minSpend ? `Min. belanja ${formatRupiah(promo.minSpend)}` : "Tanpa minimum belanja"}</p>
+          </div>
+          <button type="button" class="btn btn-light rounded-pill fw-semibold align-self-start" data-copy-code="${code}">
+            <i class="bi bi-copy me-1" aria-hidden="true"></i> ${code}
+          </button>
+        </div>
+      </div>`)
+    .join("");
 };
-
-const isSaved = (id) => state.wishlist.includes(id);
 
 // ---------- URL <-> state ----------
 // Kategori disimpan di URL (?category=bags) supaya link bisa dibagikan.
@@ -94,42 +72,46 @@ const setCategory = (category, { updateUrl = true } = {}) => {
   renderProducts();
 };
 
-// ---------- Render katalog ----------
+// ---------- Filter, cari, urutkan ----------
 const getVisibleProducts = () => {
   const keyword = state.search.trim().toLowerCase();
   const filtered = PRODUCTS.filter((item) => {
     const matchCategory = state.category === "all" || item.category === state.category;
-    const matchSearch =
-      item.name.toLowerCase().includes(keyword) || item.categoryLabel.toLowerCase().includes(keyword);
-    return matchCategory && matchSearch;
+    const matchSearch = item.name.toLowerCase().includes(keyword) || item.categoryLabel.toLowerCase().includes(keyword);
+    const matchPromo = !state.promoOnly || item.originalPrice !== null;
+    return matchCategory && matchSearch && matchPromo;
   });
 
   if (state.sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
   if (state.sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
+  if (state.sort === "discount") filtered.sort((a, b) => discountPercent(b) - discountPercent(a));
   return filtered;
 };
 
+// ---------- Kartu produk ----------
 const productCardTemplate = (product) => {
-  const saved = isSaved(product.id);
+  const saved = wishlist.has(product.id);
+  const soldOut = product.stock === 0;
   const swatches = product.colors
-    .map((hex) => `<span class="swatch-dot" style="background:${hex};"></span>`)
+    .map((c) => `<span class="swatch-dot" style="background:${c.hex};" title="${c.name}"></span>`)
     .join("");
 
   return `
     <div class="col">
-      <article class="product-card h-100 d-flex flex-column">
+      <article class="product-card h-100 d-flex flex-column ${soldOut ? "is-sold-out" : ""}">
         <div class="product-img-container">
-          ${product.badge ? `<span class="badge text-bg-dark position-absolute top-0 start-0 m-3 z-2">${product.badge}</span>` : ""}
-          <button type="button"
-            class="card-wishlist-btn ${saved ? "saved" : ""}"
-            data-action="toggle-wishlist" data-id="${product.id}"
-            aria-pressed="${saved}"
+          ${soldOut
+            ? `<span class="badge text-bg-secondary position-absolute top-0 start-0 m-3 z-2">Stok habis</span>`
+            : product.badge ? `<span class="badge text-bg-dark position-absolute top-0 start-0 m-3 z-2">${product.badge}</span>` : ""}
+          <button type="button" class="card-wishlist-btn ${saved ? "saved" : ""}"
+            data-action="toggle-wishlist" data-id="${product.id}" aria-pressed="${saved}"
             aria-label="Simpan ${product.name} ke wishlist">
             <i class="bi ${saved ? "bi-heart-fill" : "bi-heart"}" aria-hidden="true"></i>
           </button>
-          <img src="${product.image}" alt="${product.name}" loading="lazy" width="700" height="875" />
-          <button type="button"
-            class="btn btn-light rounded-pill fw-semibold shadow-sm quick-view-trigger"
+          <a href="product.html?id=${product.id}" tabindex="-1" aria-hidden="true">
+            <img src="${product.image}" alt="" loading="lazy" width="700" height="875" />
+          </a>
+          <button type="button" class="btn btn-light rounded-pill fw-semibold shadow-sm quick-view-trigger"
             data-action="quick-view" data-id="${product.id}">
             <i class="bi bi-eye me-1" aria-hidden="true"></i> Quick View
           </button>
@@ -137,11 +119,13 @@ const productCardTemplate = (product) => {
         <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
           <div>
             <span class="text-muted small d-block mb-1">${product.categoryLabel}</span>
-            <h3 class="h6 fw-bold mb-2">${product.name}</h3>
+            <h3 class="h6 fw-bold mb-2">
+              <a href="product.html?id=${product.id}" class="stretched-title text-dark text-decoration-none">${product.name}</a>
+            </h3>
           </div>
-          <div class="d-flex justify-content-between align-items-center pt-2">
-            <span class="fw-bold text-dark">${formatRupiah(product.price)}</span>
-            <div class="d-flex gap-1" aria-label="${product.colors.length} pilihan warna">${swatches}</div>
+          <div class="d-flex justify-content-between align-items-end gap-2 pt-2">
+            <div>${priceTemplate(product)}</div>
+            <div class="d-flex gap-1 flex-shrink-0" aria-label="${product.colors.length} pilihan warna">${swatches}</div>
           </div>
         </div>
       </article>
@@ -151,7 +135,6 @@ const productCardTemplate = (product) => {
 const renderProducts = () => {
   const visible = getVisibleProducts();
   resultCount.textContent = `Menampilkan ${visible.length} dari ${PRODUCTS.length} produk`;
-
   const isEmpty = visible.length === 0;
   emptyState.classList.toggle("d-none", !isEmpty);
   productGrid.innerHTML = isEmpty ? "" : visible.map(productCardTemplate).join("");
@@ -160,7 +143,7 @@ const renderProducts = () => {
 // Update tombol hati yang sudah ada, TANPA render ulang seluruh grid
 // (render ulang membuat fokus keyboard hilang).
 const syncWishlistButtons = (id) => {
-  const saved = isSaved(id);
+  const saved = wishlist.has(id);
   productGrid.querySelectorAll(`[data-action="toggle-wishlist"][data-id="${id}"]`).forEach((btn) => {
     btn.classList.toggle("saved", saved);
     btn.setAttribute("aria-pressed", String(saved));
@@ -168,67 +151,18 @@ const syncWishlistButtons = (id) => {
   });
 };
 
-// ---------- Wishlist ----------
-const renderWishlist = () => {
-  wishlistBadge.textContent = state.wishlist.length;
-  const savedProducts = PRODUCTS.filter((p) => isSaved(p.id));
-
-  if (savedProducts.length === 0) {
-    wishlistItemsContainer.innerHTML = `
-      <div class="text-center py-5 text-secondary">
-        <i class="bi bi-heart fs-1 d-block mb-2 text-muted" aria-hidden="true"></i>
-        <p class="small mb-0">Belum ada item yang disimpan.</p>
-      </div>`;
-    wishlistFooter.classList.add("d-none");
-    return;
-  }
-
-  wishlistFooter.classList.remove("d-none");
-  wishlistTotal.textContent = formatRupiah(savedProducts.reduce((sum, item) => sum + item.price, 0));
-  wishlistItemsContainer.innerHTML = savedProducts
-    .map(
-      (item) => `
-      <div class="d-flex align-items-center gap-3 py-3 border-bottom">
-        <img src="${item.image}" alt="${item.name}" class="rounded-3 object-fit-cover" width="64" height="80" />
-        <div class="flex-grow-1">
-          <h6 class="small fw-bold mb-1">${item.name}</h6>
-          <span class="text-secondary small d-block">${formatRupiah(item.price)}</span>
-        </div>
-        <button type="button" class="btn btn-light text-danger rounded-circle icon-btn"
-          data-action="toggle-wishlist" data-id="${item.id}" aria-label="Hapus ${item.name} dari wishlist">
-          <i class="bi bi-trash" aria-hidden="true"></i>
-        </button>
-      </div>`
-    )
-    .join("");
-};
-
+// ---------- Quick View ----------
 const updateModalWishlistButton = () => {
   if (!activeModalProductId) return;
-  const saved = isSaved(activeModalProductId);
+  const saved = wishlist.has(activeModalProductId);
   modalWishlistBtn.setAttribute("aria-pressed", String(saved));
   modalWishlistBtn.innerHTML = saved
-    ? `<i class="bi bi-heart-fill text-danger me-1" aria-hidden="true"></i> Saved in Wishlist`
-    : `<i class="bi bi-heart me-1" aria-hidden="true"></i> Save to Wishlist`;
+    ? `<i class="bi bi-heart-fill text-danger me-1" aria-hidden="true"></i> Tersimpan di wishlist`
+    : `<i class="bi bi-heart me-1" aria-hidden="true"></i> Simpan ke wishlist`;
 };
 
-const toggleWishlist = (id) => {
-  if (isSaved(id)) {
-    state.wishlist = state.wishlist.filter((savedId) => savedId !== id);
-    notify("Dihapus dari wishlist.");
-  } else {
-    state.wishlist.push(id);
-    notify("Disimpan ke wishlist.");
-  }
-  saveWishlist(state.wishlist);
-  syncWishlistButtons(id);
-  renderWishlist();
-  updateModalWishlistButton();
-};
-
-// ---------- Quick View ----------
 const openQuickView = (id) => {
-  const product = PRODUCTS.find((p) => p.id === id);
+  const product = findProduct(id);
   if (!product) return;
   activeModalProductId = id;
 
@@ -237,45 +171,37 @@ const openQuickView = (id) => {
   modalImg.alt = product.name;
   document.getElementById("modalCategory").textContent = product.categoryLabel;
   document.getElementById("modalTitle").textContent = product.name;
-  document.getElementById("modalPrice").textContent = formatRupiah(product.price);
+  document.getElementById("modalPrice").innerHTML = priceTemplate(product, "fs-5");
   document.getElementById("modalDesc").textContent = product.description;
   document.getElementById("modalColors").innerHTML = product.colors
-    .map((hex) => `<span class="color-swatch" style="background-color:${hex};"></span>`)
+    .map((c) => `<span class="color-swatch" style="background-color:${c.hex};" title="${c.name}"></span>`)
     .join("");
+  document.getElementById("modalDetailLink").href = `product.html?id=${product.id}`;
 
   updateModalWishlistButton();
   quickViewModal.show();
 };
 
 // ---------- Event listeners ----------
-// Event delegation: satu listener di grid untuk semua kartu,
-// jadi tidak perlu onclick di setiap tombol.
+// Event delegation: satu listener di grid untuk semua kartu.
 productGrid.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-action]");
   if (!btn) return;
-  if (btn.dataset.action === "toggle-wishlist") toggleWishlist(btn.dataset.id);
+  if (btn.dataset.action === "toggle-wishlist") wishlist.toggle(btn.dataset.id);
   if (btn.dataset.action === "quick-view") openQuickView(btn.dataset.id);
 });
 
-wishlistItemsContainer.addEventListener("click", (e) => {
-  const btn = e.target.closest('[data-action="toggle-wishlist"]');
-  if (btn) toggleWishlist(btn.dataset.id);
+// common.js mengirim event ini setiap kali wishlist berubah
+document.addEventListener("wishlist:change", (e) => {
+  syncWishlistButtons(e.detail.id);
+  updateModalWishlistButton();
 });
 
 modalWishlistBtn.addEventListener("click", () => {
-  if (activeModalProductId) toggleWishlist(activeModalProductId);
+  if (activeModalProductId) wishlist.toggle(activeModalProductId);
 });
 
-filterButtons.forEach((btn) => {
-  btn.addEventListener("click", () => setCategory(btn.dataset.category));
-});
-
-document.querySelectorAll("[data-lookbook-category]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    setCategory(btn.dataset.lookbookCategory);
-    document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-  });
-});
+filterButtons.forEach((btn) => btn.addEventListener("click", () => setCategory(btn.dataset.category)));
 
 searchInput.addEventListener("input", (e) => {
   state.search = e.target.value;
@@ -287,35 +213,42 @@ sortSelect.addEventListener("change", (e) => {
   renderProducts();
 });
 
-resetFiltersBtn.addEventListener("click", () => {
-  state.search = "";
-  state.sort = "featured";
+promoOnlyInput.addEventListener("change", (e) => {
+  state.promoOnly = e.target.checked;
+  renderProducts();
+});
+
+document.querySelector("[data-show-promo-products]").addEventListener("click", () => {
+  promoOnlyInput.checked = true;
+  state.promoOnly = true;
+  state.sort = "discount";
+  sortSelect.value = "discount";
+  setCategory("all");
+  document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+  Object.assign(state, { search: "", sort: "featured", promoOnly: false });
   searchInput.value = "";
   sortSelect.value = "featured";
+  promoOnlyInput.checked = false;
   setCategory("all");
 });
 
-clearWishlistBtn.addEventListener("click", () => {
-  state.wishlist = [];
-  saveWishlist(state.wishlist);
-  renderProducts();
-  renderWishlist();
-  updateModalWishlistButton();
-  notify("Semua item wishlist dikosongkan.");
+// Salin kode promo ke clipboard
+document.getElementById("promoCards").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-copy-code]");
+  if (!btn) return;
+  try {
+    await navigator.clipboard.writeText(btn.dataset.copyCode);
+    notify(`Kode ${btn.dataset.copyCode} disalin. Tempel di keranjang saat checkout.`);
+  } catch {
+    notify(`Kode promo: ${btn.dataset.copyCode}`);
+  }
 });
 
-// Tombol Back/Forward browser: baca ulang kategori dari URL
 window.addEventListener("popstate", () => setCategory(readCategoryFromUrl(), { updateUrl: false }));
 
-// Gambar gagal dimuat -> tampilkan placeholder, bukan ikon gambar rusak
-document.addEventListener(
-  "error",
-  (e) => {
-    if (e.target.tagName === "IMG") e.target.classList.add("img-failed");
-  },
-  true
-);
-
 // ---------- Init ----------
+renderPromoCards();
 setCategory(readCategoryFromUrl(), { updateUrl: false });
-renderWishlist();
